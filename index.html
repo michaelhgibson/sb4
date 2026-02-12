@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SUNFLOWER BLOOM</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  font-family:'Pacifico', cursive;
+}
+
+canvas{
+  display:block;
+}
+
+/* START SCREEN */
+#startScreen{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#ffd6ea,#fff);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+}
+
+#title{
+  font-size:90px;
+  color:#ffc83d;
+  text-align:center;
+  line-height:1.1;
+}
+
+.sunO{
+  display:inline-block;
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  background:radial-gradient(circle,#5a3218 35%,#ffcc4d 36%);
+  margin:0 6px;
+  position:relative;
+}
+
+.sunO:after{
+  content:'';
+  position:absolute;
+  bottom:-40px;
+  left:50%;
+  width:8px;
+  height:40px;
+  background:#2fa64a;
+  transform:translateX(-50%);
+}
+
+#startBtn{
+  margin-top:40px;
+  font-size:30px;
+  padding:15px 40px;
+  background:#ffc83d;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+/* NOTE PANEL */
+#notePanel{
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,0.4);
+  font-family:'Patrick Hand', cursive;
+}
+
+.noteCard{
+  background:#fff6dd;
+  width:500px;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+.noteTitle{
+  font-size:26px;
+}
+
+.noteText{
+  font-size:22px;
+  margin-top:15px;
+}
+
+.closeBtn{
+  margin-top:20px;
+  font-size:18px;
+  padding:6px 15px;
+}
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <div id="title">
+    SUNFLOWER<br>
+    BL<span class="sunO"></span><span class="sunO"></span>M
+  </div>
+  <button id="startBtn">START</button>
+</div>
+
+<div id="notePanel">
+  <div class="noteCard">
+    <div class="noteTitle">dear kaitlin,</div>
+    <div class="noteText" id="noteText"></div>
+    <button class="closeBtn" onclick="closeNote()">close</button>
+  </div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let currentLevel = 0;
+let levels = [];
+let player;
+let cameraX = 0;
+let dialogue = null;
+
+document.getElementById("startBtn").onclick = () => {
+  document.getElementById("startScreen").style.display="none";
+  initGame();
+};
+
+function initGame(){
+  createLevels();
+  player = createKaitlin(100, canvas.height-200);
+  gameLoop();
+}
+function createKaitlin(x,y){
+  return {
+    x:x,
+    y:y,
+    width:60,
+    height:100,
+    speed:5,
+    draw(){
+      // Body
+      ctx.fillStyle="#f5d6c6";
+      ctx.fillRect(this.x-cameraX, this.y, 40, 60);
+
+      // Blonde Hair
+      ctx.fillStyle="#f4e26b";
+      ctx.fillRect(this.x-cameraX-5, this.y-40, 50, 50);
+
+      // Face
+      ctx.fillStyle="#ffe0bd";
+      ctx.fillRect(this.x-cameraX+5, this.y-35, 30, 30);
+
+      // Eyes
+      ctx.fillStyle="#000";
+      ctx.fillRect(this.x-cameraX+12, this.y-25, 4,4);
+      ctx.fillRect(this.x-cameraX+25, this.y-25, 4,4);
+
+      // Pink lips
+      ctx.fillStyle="#e75480";
+      ctx.fillRect(this.x-cameraX+18, this.y-15, 6,3);
+    }
+  };
+}
+function createLevels(){
+
+levels.push({
+  width:canvas.width,
+  drawBackground(){
+    // Sky
+    ctx.fillStyle="#a7ddff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Dense Trees
+    for(let i=0;i<20;i++){
+      ctx.fillStyle="#6b3e26";
+      ctx.fillRect(i*200-cameraX,200,30,200);
+      ctx.fillStyle="#2f8f2f";
+      ctx.beginPath();
+      ctx.arc(i*200-cameraX+15,200,80,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    // Grass
+    ctx.fillStyle="#2e7d32";
+    ctx.fillRect(0,canvas.height-100,canvas.width,100);
+
+    // Sunflowers
+    for(let i=0;i<30;i++){
+      let x=i*150;
+      ctx.fillStyle="#2fa64a";
+      ctx.fillRect(x-cameraX+20,canvas.height-150,5,50);
+      ctx.fillStyle="#ffcc4d";
+      ctx.beginPath();
+      ctx.arc(x-cameraX+22,canvas.height-160,20,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle="#5a3218";
+      ctx.beginPath();
+      ctx.arc(x-cameraX+22,canvas.height-160,8,0,Math.PI*2);
+      ctx.fill();
+    }
+  },
+
+  npc:{
+    x:400,
+    y:canvas.height-180,
+    draw(){
+      ctx.fillStyle="#ffcc4d";
+      ctx.beginPath();
+      ctx.arc(this.x-cameraX,this.y,30,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle="#5a3218";
+      ctx.beginPath();
+      ctx.arc(this.x-cameraX,this.y,15,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle="#000";
+      ctx.fillRect(this.x-cameraX-5,this.y-5,3,3);
+      ctx.fillRect(this.x-cameraX+5,this.y-5,3,3);
+    },
+    dialogue:[
+      "have you seen michael by any chance?",
+      "he actually left not long ago... he said you look sun-sational..."
+    ]
+  },
+
+  notes:[
+    {
+      x:700,
+      text:"i love that you are the first person i think of in the morning and the last before i go to sleep."
+    }
+  ]
+});
+}
+canvas.addEventListener("click",function(e){
+
+  let mouseX = e.clientX + cameraX;
+
+  let level = levels[currentLevel];
+
+  // NPC interaction
+  if(Math.abs(mouseX - level.npc.x) < 40){
+    dialogue = level.npc.dialogue;
+    dialogueIndex = 0;
+  }
+
+  // Note interaction
+  level.notes.forEach(note=>{
+    if(Math.abs(mouseX - note.x) < 30){
+      openNote(note.text);
+    }
+  });
+});
+
+let dialogueIndex=0;
+
+function openNote(text){
+  document.getElementById("notePanel").style.display="flex";
+  document.getElementById("noteText").innerText=text;
+}
+
+function closeNote(){
+  document.getElementById("notePanel").style.display="none";
+}
+let keys={};
+document.addEventListener("keydown",e=>keys[e.key]=true);
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function gameLoop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  let level = levels[currentLevel];
+
+  level.drawBackground();
+
+  // Movement
+  if(keys["ArrowRight"]){
+    player.x += player.speed;
+  }
+  if(keys["ArrowLeft"]){
+    player.x -= player.speed;
+  }
+
+  cameraX = player.x - canvas.width/2;
+
+  player.draw();
+
+  if(level.npc) level.npc.draw();
+
+  requestAnimationFrame(gameLoop);
+}
